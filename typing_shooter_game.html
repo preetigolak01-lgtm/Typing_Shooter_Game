@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Typing Shooter Game</title>
+
+<style>
+body{
+margin:0;
+background:#000;
+color:white;
+font-family:Arial;
+text-align:center;
+overflow:hidden;
+}
+
+canvas{
+display:block;
+margin:auto;
+background:#111;
+border:3px solid white;
+}
+
+#hud{
+position:absolute;
+top:10px;
+left:10px;
+font-size:20px;
+}
+
+#inputBox{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+padding:10px;
+font-size:18px;
+width:250px;
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="hud">Score: 0 | Lives: 5</div>
+<input id="inputBox" placeholder="Type here..." autofocus>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let words=["code","game","html","css","java","python","shoot","win","fast","play"];
+let enemies=[];
+let score=0;
+let lives=5;
+
+const input=document.getElementById("inputBox");
+
+// spawn enemies
+setInterval(()=>{
+let word=words[Math.floor(Math.random()*words.length)];
+
+enemies.push({
+x:Math.random()*700+50,
+y:0,
+text:word,
+speed:1+Math.random()*1.5
+});
+},1500);
+
+// typing check
+input.addEventListener("input",function(){
+
+let typed=input.value.trim();
+
+enemies.forEach((e,ei)=>{
+if(e.text===typed){
+enemies.splice(ei,1);
+score+=10;
+updateHUD();
+input.value="";
+}
+});
+
+});
+
+function update(){
+
+enemies.forEach((e,ei)=>{
+e.y+=e.speed;
+
+// reached bottom
+if(e.y>500){
+lives--;
+enemies.splice(ei,1);
+updateHUD();
+}
+});
+
+// game over
+if(lives<=0){
+alert("💀 Game Over! Score: "+score);
+location.reload();
+}
+
+}
+
+function updateHUD(){
+document.getElementById("hud").innerText=
+"Score: "+score+" | Lives: "+lives;
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+// draw enemies
+ctx.fillStyle="red";
+ctx.font="20px Arial";
+
+enemies.forEach(e=>{
+ctx.fillText(e.text,e.x,e.y);
+});
+
+}
+
+function gameLoop(){
+update();
+draw();
+requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
